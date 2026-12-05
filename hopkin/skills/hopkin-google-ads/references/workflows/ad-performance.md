@@ -63,17 +63,14 @@ Analyze ad creative performance, RSA asset effectiveness, and ad copy comparison
 - **Average**: Room for improvement
 - **Poor**: Needs significant optimization
 
-### RSA Asset Performance Labels
-- **BEST**: Top performing asset
-- **GOOD**: Above average performance
-- **LOW**: Below average, consider replacing
-- **LEARNING**: Insufficient data
+### RSA Asset Performance
+Google retired RSA asset performance labels (BEST/GOOD/LOW/LEARNING) in September 2026 — the API now returns NOT_APPLICABLE for RSA assets. Judge asset effectiveness by per-asset metrics (impressions, clicks, conversions) from `google_ads_get_asset_report` instead.
 
 ## Insights to Provide
 
 1. **Top Performers**: Ads with highest CTR and conversion rates
 2. **Underperformers**: High-impression ads with low CTR (< 2%)
-3. **RSA Opportunities**: Assets marked "LOW" that should be replaced
+3. **RSA Opportunities**: Assets with high impressions but weak CTR/conversions that should be replaced (use per-asset metrics from the asset report)
 4. **Ad Strength Gaps**: Ads not at "Excellent" strength
 5. **Device Variations**: Performance differences across mobile/desktop
 6. **A/B Test Results**: Compare similar ads to identify winning variations
