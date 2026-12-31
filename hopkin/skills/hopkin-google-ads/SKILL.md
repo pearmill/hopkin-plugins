@@ -1,6 +1,6 @@
 ---
 name: hopkin-google-ads
-description: Generate Google Ads account summaries, performance reports and analytics using the Hopkin Google Ads MCP. Includes prerequisite checks, authentication flow, report generation workflows, keyword and search term analysis, ad creative analysis with asset reports and ad previews, and developer feedback for unsupported write operations.
+description: Generate Google Ads account summaries, performance reports and analytics using the Hopkin Google Ads MCP. Includes prerequisite checks, authentication flow, report generation workflows, keyword and search term analysis, ad creative analysis with asset reports and ad previews, Shopping product status and performance, Merchant Center account health and prices, and developer feedback for unsupported write operations.
 ---
 
 # Google Ads Reports Skill
@@ -80,7 +80,7 @@ Some Google Ads users manage multiple client accounts through a Manager (MCC) ac
 
 - **What `login_customer_id` is:** The MCC/manager account ID used to authenticate access to a child (client) account. It tells the API which manager account is making the request on behalf of the child account.
 - **How to detect if it's needed:** If `google_ads_list_accounts` returns accounts with a `managerCustomerId` field, or if `google_ads_list_mcc_child_accounts` returns results, or if the user says they manage client accounts.
-- **Which tools accept it:** `google_ads_list_campaigns`, `google_ads_list_ad_groups`, `google_ads_list_ads`, `google_ads_get_insights`, `google_ads_get_account_summary`, `google_ads_get_performance_report`, `google_ads_get_geo_performance`, `google_ads_get_asset_report`, `google_ads_get_activities`, `google_ads_get_conversion_actions`, `google_ads_get_keyword_performance`, `google_ads_get_search_terms_report`, `google_ads_list_negative_keywords`, `google_ads_list_negative_keyword_lists`, `google_ads_get_auto_applied_recommendations`, `google_ads_list_keywords`, `google_ads_get_landing_page_report`
+- **Which tools accept it:** `google_ads_list_campaigns`, `google_ads_list_ad_groups`, `google_ads_list_ads`, `google_ads_get_insights`, `google_ads_get_account_summary`, `google_ads_get_performance_report`, `google_ads_get_geo_performance`, `google_ads_get_asset_report`, `google_ads_get_activities`, `google_ads_get_conversion_actions`, `google_ads_get_keyword_performance`, `google_ads_get_search_terms_report`, `google_ads_list_negative_keywords`, `google_ads_list_negative_keyword_lists`, `google_ads_get_auto_applied_recommendations`, `google_ads_list_keywords`, `google_ads_get_landing_page_report`, `google_ads_get_shopping_product_status`, `google_ads_get_shopping_product_report`
 - **What happens without it:** Permission errors when trying to query accounts managed under an MCC. The error message will hint that `login_customer_id` is required.
 
 ## Available MCP Tools
@@ -95,7 +95,7 @@ Some Google Ads users manage multiple client accounts through a Manager (MCC) ac
 - `google_ads_list_mcc_child_accounts` — List child accounts under a Manager (MCC) account
 
 ### Campaigns
-- `google_ads_list_campaigns` — List campaigns for an account. Each row also carries the campaign's serving settings: `networkSettings` under Google's names (`targetSearchNetwork` is the search partners setting, `targetContentNetwork` is the Display Network, `targetPartnerSearchNetwork` is the Google Partner Network, not search partners), `aiMax` `{ enabled, bundlingRequired }` (Search campaigns only), `assetAutomation[]`, and `finalUrlExpansion` `{ status, effective, source }`, where `source` is `explicit` (the campaign's own setting), `google_default` (Google's default: off for Search, on for Performance Max) or `unset` (an AI Max Search campaign that sets nothing, so `effective` is `null`). It also carries URL tracking (`tracking_url_template`, `final_url_suffix`, `url_custom_parameters`). A `null` setting means Google returned nothing or the setting does not apply, never "off". Ad schedules are never capped, but they come back only with `include_criteria` `"summary"` (the default) or `"full"`: there, a campaign with no `adSchedules` runs at all hours, unless `warnings` names it as a campaign whose criteria could not be fetched. `include_criteria` `"none"` omits `adSchedules` from every campaign, so a missing schedule there means not fetched, never "runs at all hours". **Route "what are this campaign's network, AI Max, final URL expansion or ad schedule settings" and "did a campaign setting change" here:** it shows the current value. For when and by whom a setting changed, use `google_ads_get_activities` with `resource_type: "CAMPAIGN"`.
+- `google_ads_list_campaigns` — List campaigns for an account. Each row also carries the campaign's serving settings: `networkSettings` under Google's names (`targetSearchNetwork` is the search partners setting, `targetContentNetwork` is the Display Network, `targetPartnerSearchNetwork` is the Google Partner Network, not search partners), `aiMax` `{ enabled, bundlingRequired }` (Search campaigns only), `assetAutomation[]`, and `finalUrlExpansion` `{ status, effective, source }`, where `source` is `explicit` (the campaign's own setting), `google_default` (Google's default: off for Search, on for Performance Max) or `unset` (an AI Max Search campaign that sets nothing, so `effective` is `null`). It also carries URL tracking (`tracking_url_template`, `final_url_suffix`, `url_custom_parameters`). Shopping and retail Performance Max campaigns also carry their feed: `merchant_id` (the Merchant Center account), `feed_label` (`null` means every feed label) and `campaign_priority` (0 low, 1 medium, 2 high); a campaign with no shopping setting has none of the three keys. A `null` setting means Google returned nothing or the setting does not apply, never "off". Ad schedules are never capped, but they come back only with `include_criteria` `"summary"` (the default) or `"full"`: there, a campaign with no `adSchedules` runs at all hours, unless `warnings` names it as a campaign whose criteria could not be fetched. `include_criteria` `"none"` omits `adSchedules` from every campaign, so a missing schedule there means not fetched, never "runs at all hours". **Route "what are this campaign's network, AI Max, final URL expansion or ad schedule settings" and "did a campaign setting change" here:** it shows the current value. For when and by whom a setting changed, use `google_ads_get_activities` with `resource_type: "CAMPAIGN"`.
 
 ### Audiences
 - `google_ads_list_audiences` — List audience lists (Customer Match, remarketing, rule-based, lookalike) with type, size, membership status and match rate. Filter by `type`, `membership_status` or name `search`; paginated with `nextCursor`
@@ -142,6 +142,15 @@ Some Google Ads users manage multiple client accounts through a Manager (MCC) ac
 ### Landing Pages
 - `google_ads_get_landing_page_report` — Clicks, impressions, cost, conversions (with a per-conversion-action breakdown) and `speed_score` for each landing page URL. `speed_score` is Google's mobile landing page speed score, 1–10 with 10 fastest, measured from mobile ad clicks; `null` means Google has no measurement for that row (common with little mobile traffic), not that the page is slow. It is the only landing page quality signal Google Ads still reports. Filter with `url_contains`, `campaign_id` or `ad_group_id`; segment by `date`, `device` or `ad_network_type`; paginated with `nextCursor`. **Preferred tool for any landing page question; do not use `google_ads_get_insights` or `google_ads_list_ads` for landing page data.**
 
+### Shopping and Merchant Center
+- `google_ads_get_shopping_product_status` — Which advertised Shopping products cannot serve or serve limited, and why: each product's `status` (`NOT_ELIGIBLE`, `ELIGIBLE_LIMITED`, `ELIGIBLE`), its issues and its metrics for the period, plus a `summary` counting the whole scope by status, issue and region. Default scope: `NOT_ELIGIBLE` and `ELIGIBLE_LIMITED` products in the merchants and feed labels that the account's enabled campaigns advertise from a Merchant Center feed (Shopping, Performance Max, Demand Gen or any other type). `campaign_id` narrows to one campaign, with that campaign's own status (a product its listing groups exclude shows here); `item_ids` looks up specific products at any status; `statuses` can add `"ELIGIBLE"`; `include_warnings: true` adds eligible products that carry an issue. Read live from Google, never cached; paginated with `nextCursor`. **Route "is this product blocked from my Shopping or Performance Max ads" here.**
+- `google_ads_get_shopping_product_report` — What each product earns and spends in campaigns that use a Merchant Center feed: impressions, clicks, cost, conversions, conversion value and ROAS per product, with its serving `status` and `issue_codes` next to them. Ranked by `order_by` (default `conversions_value`; `cost` finds the products that spend most). Narrow with `campaign_id` or `item_ids`; `segments: ["date"]` gives one row per product per day and needs one of them. Carries a `coverage` block (see Shopping Checks below). Read live from Google, never cached; paginated with `nextCursor`.
+- `google_ads_list_merchant_center_accounts` — The Merchant Center accounts the Google connection can reach: `merchant_id` (the same number `google_ads_list_campaigns` shows), name, type and website. An advanced account holds no products itself: use one of its sub-accounts.
+- `google_ads_get_merchant_center_status` — Merchant Center account health: account warnings and suspensions (a suspension shows as `CRITICAL`), and disapproval counts per destination and country, with the reasons. Pass `merchant_id`, or `customer_id` to find the Merchant Center account through that Google Ads account.
+- `google_ads_list_merchant_center_products` — The price and sale price Google accepted for each product, whether a sale is live now, and each product's issues. Pass `feed_label` or `country` when the question is about one market: a whole catalog can be tens of thousands of rows. The first call on an account can answer `status: "building"`; call again in about a minute.
+
+The three Merchant Center tools never change Merchant Center, and they need Merchant Center access on the Google connection, which is off by default. If one says the access is off, tell the user to click **Turn on Merchant Center** on that Google connection in Hopkin's Connections page, then retry. `google_ads_list_connections` shows which connections have it on (`merchant_center_access`). The two Shopping product tools read through Google Ads and work without it.
+
 ### URL Tracking
 - `google_ads_get_url_tracking_config` — **Preferred tool for any UTM or tracking audit.** Tracking template, final URL suffix, custom parameters and final URLs at every level (account, campaign, ad group, ad, keyword, asset) in one call, plus the effective value resolved through Google's precedence chain and the level that set it. `scope: "overrides"` returns only entities that set their own values. Do not chain list tools for this
 
@@ -166,7 +175,7 @@ Tools accept an optional `connection_id`. `google_ads_list_connections` lists th
 
 ## Core Capabilities
 
-This skill supports nine primary report types and a developer feedback workflow for write operations.
+This skill supports ten primary report types and a developer feedback workflow for write operations.
 
 ### Report Types
 
@@ -179,6 +188,7 @@ This skill supports nine primary report types and a developer feedback workflow 
 7. **Negative Keyword Audit** — Review negative keywords across campaigns and shared lists, cross-reference with search terms to identify gaps
 8. **Auto-Applied Recommendations Audit** — Review which recommendation types Google is automatically applying to the account
 9. **Landing Page Reports** — Per-URL clicks, cost, conversions and mobile speed score; find slow or non-converting pages
+10. **Shopping Checks** — Which Shopping products cannot serve and why, what each product earns and spends, and Merchant Center account health and prices
 
 ### Data Visualization
 
@@ -305,6 +315,30 @@ Analyze individual asset performance across all hierarchy levels — including R
 Rank landing pages by clicks, cost, conversions and mobile speed, and find slow or non-converting pages.
 
 **Primary tool:** `google_ads_get_landing_page_report` — narrow with `url_contains` or `campaign_id`; add `segments: ["date"]` for a daily trend. Report `speed_score` as returned (1–10) and say "not measured" for `null`, never "slow".
+
+---
+
+### Shopping Checks
+
+Answer "which of my products are not serving, and why", "which products drive or waste spend" and "is my Merchant Center account healthy". Use the three Google Ads tools together:
+
+1. **Find the campaign's feed.** `google_ads_list_campaigns`: Shopping and retail Performance Max rows carry `merchant_id`, `feed_label` and `campaign_priority`. A row without them has no product feed.
+2. **Check product status for that campaign.** `google_ads_get_shopping_product_status` with `campaign_id`, so statuses are the campaign's own. Without `campaign_id` it covers every feed the account's enabled campaigns advertise. Read `summary.by_issue` for the most common causes.
+3. **Read the product report.** `google_ads_get_shopping_product_report` with the same `campaign_id`: each product's spend and return sit next to its `status` and `issue_codes`, so a top seller that is now `NOT_ELIGIBLE`, or a big spender that is `ELIGIBLE_LIMITED`, stands out. The report's `item_id` is lowercase; `item_ids` on the status tool matches it case-insensitively.
+
+**"No Merchant Center link" is not "the catalog is empty".** Both Shopping tools return `merchant_center_link`. Read it before saying there are no products:
+- `"none"`: the Google Ads account has no Merchant Center link, so Google Ads has no products for it. Say that, and pass on the note on how to link one.
+- `"unknown"`: the account has only links of an unknown type. If no products come back, ask the user to check the Merchant Center link in Google Ads.
+- `"linked"` and no rows: read the `note`. Either no enabled campaign advertises from a feed, or the chosen campaign has no feed. With the default statuses, an empty status result with no note means no advertised product has a problem.
+
+If the link check itself fails, the report leaves `merchant_center_link` out and says so in `warnings`.
+
+**Performance Max reports per-product data for only part of its spend.** Performance Max and Demand Gen traffic that did not come from product ads has no product row. The report's `coverage` block compares `coverage.products` (every product row across all pages, plus unattributed clicks) with `coverage.campaigns` (the feed campaigns' own totals). Read it before drawing a conclusion, and state the share in the answer, for example "product rows cover N% of this campaign's cost". Compare clicks, cost and conversion value, not impressions: Google counts an impression for each product shown, so product impressions can exceed campaign impressions. Never present product totals as the campaign total. `coverage.campaigns` is left out when `item_ids` is passed.
+
+**Merchant Center questions** (these need Merchant Center access on the connection; see the tools above):
+- **Account health:** `google_ads_get_merchant_center_status` for account warnings and suspensions, and for disapproval counts per destination and country.
+- **Prices:** `google_ads_list_merchant_center_products` for the price and sale price Google accepted, and for each product's issues. Pass `feed_label` or `country` when the question is about one market.
+- **Ads blocking:** `google_ads_get_shopping_product_status` for "is this product blocked from my Shopping or Performance Max ads".
 
 ---
 
