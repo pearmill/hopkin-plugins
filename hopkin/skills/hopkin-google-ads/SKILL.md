@@ -152,7 +152,7 @@ Some Google Ads users manage multiple client accounts through a Manager (MCC) ac
 The three Merchant Center tools never change Merchant Center, and they need Merchant Center access on the Google connection, which is off by default. If one says the access is off, tell the user to click **Turn on Merchant Center** on that Google connection in Hopkin's Connections page, then retry. `google_ads_list_connections` shows which connections have it on (`merchant_center_access`). The two Shopping product tools read through Google Ads and work without it.
 
 ### URL Tracking
-- `google_ads_get_url_tracking_config` — **Preferred tool for any UTM or tracking audit.** Tracking template, final URL suffix, custom parameters and final URLs at every level (account, campaign, ad group, ad, keyword, asset) in one call, plus the effective value resolved through Google's precedence chain and the level that set it. `scope: "overrides"` returns only entities that set their own values. Do not chain list tools for this
+- `google_ads_get_url_tracking_config` — **Preferred tool for any UTM or tracking audit.** Tracking template, final URL suffix, custom parameters and final URLs at every level (account, campaign, ad group, ad, keyword, asset, Performance Max asset group) in one call, plus the effective value resolved through Google's precedence chain and the level that set it. `scope: "overrides"` returns only entities that set their own values. Do not chain list tools for this
 
 ### Assets
 - `google_ads_get_asset_report` — Asset-level performance report across AD_GROUP, CAMPAIGN, CUSTOMER, and ASSET_GROUP hierarchy levels. Returns per-asset metrics, performance labels, optional conversion breakdowns, and optional change history.
