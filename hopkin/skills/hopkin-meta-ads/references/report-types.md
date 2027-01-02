@@ -108,19 +108,18 @@ Audience Insights Reports break down performance by demographic, geographic, and
 #### Demographic Breakdowns
 - **age** - Age ranges (13-17, 18-24, 25-34, 35-44, 45-54, 55-64, 65+)
 - **gender** - Gender (male, female, unknown)
-- **age_gender** - Combined age and gender (e.g., "male 25-34")
+- Age and gender together: pass both, `["age", "gender"]`, for one row per segment (e.g., "male 25-34")
 
 #### Geographic Breakdowns
 - **country** - Country (ISO country codes, e.g., US, GB, CA)
 - **region** - State/province/region
-- **dma** - Designated Market Area (US only)
-- **city** - City name
+- **comscore_market** - Comscore media market. It may need enabling on the ad account before it returns data
 
 #### Device & Platform Breakdowns
 - **device_platform** - Device type (mobile, desktop, other_mobile_devices, unknown)
-- **platform** - Meta platform (facebook, instagram, messenger, audience_network)
-- **placement** - Specific ad placement (feed, stories, reels, right_column, search, etc.)
-- **publisher_platform** - Publisher platform grouping
+- **publisher_platform** - Meta platform (facebook, instagram, messenger, audience_network)
+- **platform_position** - Specific ad placement (feed, stories, reels, right_column, search, etc.)
+- **impression_device** - Device the ad was shown on
 
 #### Temporal Breakdowns
 - **hourly_stats_aggregated_by_advertiser_time_zone** - Performance by hour of day
@@ -200,9 +199,9 @@ Common presets: `today`, `yesterday`, `this_week`, `last_week`, `this_month`, `l
 
 ## Breakdown Dimensions
 
-- **Demographic:** age, gender, age_gender (combined)
-- **Geographic:** country, region, dma (US only), city
-- **Device/Platform:** device_platform, platform, placement, publisher_platform
+- **Demographic:** age, gender (pass both for combined rows)
+- **Geographic:** country, region, comscore_market
+- **Device/Platform:** device_platform, publisher_platform, platform_position, impression_device
 - **Time:** hourly_stats_aggregated_by_advertiser_time_zone, hourly_stats_aggregated_by_audience_time_zone
 
 Some breakdowns cannot be combined. The MCP server returns an error for incompatible combinations.

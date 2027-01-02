@@ -68,12 +68,12 @@ Choose appropriate dimensions based on analysis goals:
 **Location:**
 - **country** — Country codes (US, GB, CA, etc.)
 - **region** — State/province/region within country
-- **dma** — Designated Market Area (US only)
+- **comscore_market** — Comscore media market. It may need enabling on the ad account before it returns data
 
 **Device & Platform:**
 - **device_platform** — Device type (mobile, desktop, other_mobile_devices)
-- **platform** — Meta platform (facebook, instagram, messenger, audience_network)
-- **placement** — Specific placement (feed, stories, reels, right_column, etc.)
+- **publisher_platform** — Meta platform (facebook, instagram, messenger, audience_network)
+- **platform_position** — Specific placement (feed, stories, reels, right_column, etc.)
 
 ### Step 3: Present Data Hierarchically
 
@@ -175,7 +175,7 @@ Be aware of privacy-related restrictions:
 2. **Cross-Dimensional Limits:** Not all dimension combinations are available
 3. **Unknown Categories:** Some users may not have demographic data
 
-If data is suppressed, aggregate to a higher level (e.g., region instead of city).
+If data is suppressed, aggregate to a higher level (e.g., country instead of region).
 
 ## Best Practices
 
